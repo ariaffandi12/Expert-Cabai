@@ -48,6 +48,7 @@ export default function ResultPage() {
   }, [router]);
 
   const primary = results[0];
+  const runnerUp = results[1];
   const primaryDisease = primary ? diseases.find((d) => d.id === primary.diseaseId) : null;
 
   if (!primary && results.length === 0) {
@@ -157,6 +158,15 @@ export default function ResultPage() {
                   <span className="badge badge-green">🦠 {primary.matchedRules.length} aturan cocok</span>
                   <span className="badge bg-slate-100 text-slate-700">📊 CF: {primary.cfFinal.toFixed(4)}</span>
                 </div>
+                <div className="mt-4 max-w-xl border-l-4 border-emerald-500 bg-emerald-50 px-4 py-3 text-left">
+                  <p className="text-sm font-bold text-emerald-800">Mengapa {primary.diseaseName} dipilih?</p>
+                  <p className="mt-1 text-xs leading-relaxed text-emerald-900">
+                    Karena memiliki nilai CF tertinggi, yaitu <strong>{primary.cfFinal.toFixed(4)} ({primary.percentage}%)</strong>, dari {primary.matchedRules.length} aturan gejala yang cocok.
+                    {runnerUp
+                      ? <> Nilai ini lebih tinggi daripada <strong>{runnerUp.diseaseName}</strong> yang memperoleh {runnerUp.cfFinal.toFixed(4)} ({runnerUp.percentage}%), dengan selisih <strong>{(primary.cfFinal - runnerUp.cfFinal).toFixed(4)}</strong>.</>
+                      : " Tidak ada penyakit lain yang memiliki aturan gejala yang cocok."}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -230,45 +240,114 @@ export default function ResultPage() {
 
             {/* Tab: Perhitungan */}
             {activeTab === "perhitungan" && (
-              <div className="space-y-8">
-                {results.map((r) => (
-                  <div key={r.diseaseId}>
-                    <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ background: r.color }} />
-                      {r.diseaseName}
-                    </h3>
-                    <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm text-left">
-                          <thead className="bg-slate-50 text-slate-600 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
-                            <tr>
-                              <th className="py-3 px-4">Aturan</th>
-                              <th className="py-3 px-4">Gejala</th>
-                              <th className="py-3 px-4 text-center">CF_user</th>
-                              <th className="py-3 px-4 text-center">CF_pakar</th>
-                              <th className="py-3 px-4 text-center">CF_rule</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100">
-                            {r.matchedRules.map((rule) => (
-                              <tr key={rule.ruleId} className="hover:bg-slate-50 transition-colors">
-                                <td className="py-2.5 px-4 font-mono text-xs text-slate-500">{rule.ruleId}</td>
-                                <td className="py-2.5 px-4 text-slate-700 font-medium text-xs">{rule.symptomName}</td>
-                                <td className="py-2.5 px-4 text-center text-blue-600 font-medium text-xs">{rule.cfUser.toFixed(1)}</td>
-                                <td className="py-2.5 px-4 text-center text-amber-600 font-medium text-xs">{rule.cfPakar.toFixed(1)}</td>
-                                <td className="py-2.5 px-4 text-center font-bold text-emerald-600 text-xs">{rule.cfRule.toFixed(4)}</td>
+            <div className="space-y-10">
+                {results.map((r) => {
+                  // Siapkan langkah kombinasi sekuensial untuk ditampilkan
+                  const steps: { label: string; formula: string; result: number }[] = [];
+                  if (r.matchedRules.length > 0) {
+                    let cf = r.matchedRules[0].cfRule;
+                    steps.push({
+                      label: "CF₁",
+                      formula: `${r.matchedRules[0].cfUser.toFixed(1)} × ${r.matchedRules[0].cfPakar.toFixed(1)} = ${r.matchedRules[0].cfRule.toFixed(4)}`,
+                      result: cf,
+                    });
+                    for (let i = 1; i < r.matchedRules.length; i++) {
+                      const prev = cf;
+                      const next = r.matchedRules[i].cfRule;
+                      cf = cf + next * (1 - cf);
+                      steps.push({
+                        label: `CF${i + 1}`,
+                        formula: `${prev.toFixed(4)} + ${next.toFixed(4)} × (1 - ${prev.toFixed(4)}) = ${prev.toFixed(4)} + ${next.toFixed(4)} × ${(1 - prev).toFixed(4)} = ${prev.toFixed(4)} + ${(next * (1 - prev)).toFixed(4)} = ${cf.toFixed(4)}`,
+                        result: cf,
+                      });
+                    }
+                  }
+
+                  return (
+                    <div key={r.diseaseId}>
+                      <h3 className="font-bold text-slate-900 mb-3 flex items-center gap-2 text-lg">
+                        <span className="w-3 h-3 rounded-full" style={{ background: r.color }} />
+                        {r.diseaseName}
+                        <span className="text-xs font-normal text-slate-400 italic">({r.scientificName})</span>
+                      </h3>
+
+                      {/* Tabel — Perkalian CF_rule */}
+                      <div className="rounded-xl overflow-hidden border border-slate-200 shadow-sm mb-4">
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-sm text-left">
+                            <thead className="bg-slate-50 text-slate-600 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                              <tr>
+                                <th className="py-3 px-4">Aturan</th>
+                                <th className="py-3 px-4">Gejala</th>
+                                <th className="py-3 px-4 text-center">CF_user</th>
+                                <th className="py-3 px-4 text-center">CF_pakar</th>
+                                <th className="py-3 px-4 text-center">Perkalian CF_rule</th>
                               </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {r.matchedRules.map((rule) => (
+                                <tr key={rule.ruleId} className="hover:bg-slate-50 transition-colors">
+                                  <td className="py-2.5 px-4 font-mono text-xs text-slate-500">{rule.ruleId}</td>
+                                  <td className="py-2.5 px-4 text-slate-700 font-medium text-xs"><span className="font-mono text-slate-400 mr-2">{rule.symptomId}</span>{rule.symptomName}</td>
+                                  <td className="py-2.5 px-4 text-center text-blue-600 font-medium text-xs">{rule.cfUser.toFixed(1)}</td>
+                                  <td className="py-2.5 px-4 text-center text-amber-600 font-medium text-xs">{rule.cfPakar.toFixed(1)}</td>
+                                  <td className="py-2.5 px-4 text-center font-bold text-emerald-600 text-xs whitespace-nowrap">
+                                    {rule.cfUser.toFixed(1)} × {rule.cfPakar.toFixed(1)} = {rule.cfRule.toFixed(4)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+
+                      {/* Langkah Kombinasi Sekuensial */}
+                      <div className="rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="bg-slate-50 px-4 py-2.5 border-b border-slate-200">
+                          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">Langkah Kombinasi CF Sekuensial</span>
+                        </div>
+                        <div className="p-4 space-y-2">
+                          {steps.map((step, idx) => (
+                            <div key={idx} className="flex items-start gap-3 text-sm">
+                              <span className="font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200 text-xs min-w-[3rem] text-center">
+                                {step.label}
+                              </span>
+                              <div className="flex-1 font-mono text-xs leading-relaxed">
+                                {step.formula}
+                              </div>
+                              <span className="font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-xs min-w-[4.5rem] text-center whitespace-nowrap">
+                                = {step.result.toFixed(4)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        {/* Hasil Akhir */}
+                        <div className="bg-gradient-to-r from-emerald-50 to-emerald-100/50 px-4 py-3 border-t border-emerald-200 flex items-center justify-between">
+                          <span className="text-sm font-bold text-emerald-800">CF Final — {r.diseaseName}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono font-bold text-emerald-700 bg-white px-3 py-1 rounded shadow-sm border border-emerald-300 text-sm">
+                              {r.cfFinal.toFixed(4)}
+                            </span>
+                            <span className="text-xs font-bold text-slate-500">× 100%</span>
+                            <span className="font-black text-emerald-600 bg-white px-3 py-1 rounded shadow-sm border border-emerald-300 text-base">
+                              {r.percentage}%
+                            </span>
+                          </div>
+                        </div>
+                        {/* Rumus */}
+                        <div className="bg-slate-50 px-4 py-3 border-t border-slate-200">
+                          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2">Rumus</p>
+                          <div className="space-y-1 text-[11px] text-slate-600 font-mono leading-relaxed">
+                            <div><span className="font-bold text-slate-700">CF_rule</span> = CF_user × CF_pakar</div>
+                            <div><span className="font-bold text-slate-700">CF_gabungan</span> = CF_lama + CF_baru × (1 − CF_lama)</div>
+                            <div><span className="font-bold text-slate-700">CF_final</span> = CF_gabungan</div>
+                            <div><span className="font-bold text-slate-700">Persentase</span> = CF_final × 100%</div>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="mt-3 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
-                      <span className="text-xs text-slate-500 font-medium">CF Final (Sekuensial):</span>
-                      <span className="font-bold text-slate-900 bg-white px-2 py-1 rounded shadow-sm border border-slate-200">{r.cfFinal.toFixed(4)} <span className="text-emerald-600">({r.percentage}%)</span></span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
