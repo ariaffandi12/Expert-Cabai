@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff5f5"/>
+      <stop offset="100%" stop-color="#fed7d7"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="160" fill="url(#bg)"/>
+  <!-- Soil line -->
+  <rect x="0" y="110" width="400" height="50" fill="#78350f"/>
+  <path d="M 0 110 Q 200 105 400 110" stroke="#451a03" stroke-width="2" fill="none"/>
+  <!-- Healthy Upper Stem -->
+  <path d="M 200 15 L 200 70" stroke="#059669" stroke-width="16" stroke-linecap="round"/>
+  <!-- Rotten lower stem (near soil) -->
+  <path d="M 200 70 L 200 115" stroke="#451a03" stroke-width="12" stroke-linecap="round"/>
+  <!-- Fungus/mold detail -->
+  <ellipse cx="200" cy="90" rx="9" ry="15" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="3,3"/>
+  <!-- Text/Labels -->
+  <text x="290" y="85" font-family="system-ui, sans-serif" font-size="10" font-weight="bold" fill="#7f1d1d">Pangkal Batang Busuk</text>
+  <path d="M 215 85 L 235 85" stroke="#7f1d1d" stroke-width="1" fill="none"/>
+  <text x="200" y="145" font-family="system-ui, sans-serif" font-size="10" fill="#fef3c7" font-weight="bold" text-anchor="middle">Permukaan Tanah</text>
+</svg>

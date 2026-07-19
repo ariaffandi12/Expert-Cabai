@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef4444" />
+    </marker>
+  </defs>
+  <rect width="400" height="160" fill="url(#bg)"/>
+  <!-- Soil line -->
+  <line x1="20" y1="130" x2="380" y2="130" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+  
+  <!-- Healthy Tall Plant (Left) -->
+  <g transform="translate(110, 130)">
+    <!-- Stem -->
+    <path d="M 0 0 L 0 -100" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+    <!-- Leaves -->
+    <path d="M 0 -30 Q -25 -40 -15 -50 Q -5 -40 0 -30" fill="#10b981"/>
+    <path d="M 0 -50 Q 25 -60 15 -70 Q 5 -60 0 -50" fill="#10b981"/>
+    <path d="M 0 -70 Q -25 -80 -15 -90 Q -5 -80 0 -70" fill="#10b981"/>
+    <path d="M 0 -90 Q 20 -105 10 -115 Q 0 -105 0 -90" fill="#10b981"/>
+    <circle cx="10" cy="-115" r="3" fill="#ef4444"/> <!-- Chili -->
+    <text x="0" y="15" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#047857" text-anchor="middle">Normal (Subur)</text>
+  </g>
+  
+  <!-- Stunted Dwarf Plant (Right) -->
+  <g transform="translate(270, 130)">
+    <!-- Stem (Very short) -->
+    <path d="M 0 0 L 0 -40" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+    <!-- Leaves (small, yellowing/distorted) -->
+    <path d="M 0 -15 Q -12 -20 -7 -25 Q -2 -20 0 -15" fill="#a3e635"/>
+    <path d="M 0 -25 Q 12 -30 7 -35 Q 2 -30 0 -25" fill="#eab308"/>
+    <path d="M 0 -35 Q -10 -42 -5 -48 Q 0 -42 0 -35" fill="#eab308"/>
+    <text x="0" y="15" font-family="system-ui, sans-serif" font-size="9" font-weight="bold" fill="#a16207" text-anchor="middle">Kerdil / Terhambat</text>
+  </g>
+
+  <!-- Arrow showing stunted status -->
+  <path d="M 170 80 Q 200 80 230 80" stroke="#ef4444" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="200" y="72" font-family="system-ui, sans-serif" font-size="8" font-weight="bold" fill="#ef4444" text-anchor="middle">Tumbuh Terhambat</text>
+</svg>
